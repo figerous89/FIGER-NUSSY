@@ -47,6 +47,7 @@ function renderProps() {
     f('Ukuran font', 'size', 10, 200, 1);
   }
   if (s.type === 'cam' || s.type === 'screen') { const l = document.createElement('label'); l.className = 'chk'; const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!s.round; c.onchange = () => s.round = c.checked; l.append(c, ' Bulat'); p.appendChild(l); }
+  if (s.type === 'cam') { const l = document.createElement('label'); l.className = 'chk'; const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!s.mirror; c.onchange = () => s.mirror = c.checked; l.append(c, ' Cermin (mirror)'); p.appendChild(l); }
 }
 function mkVideo(stream) { const v = document.createElement('video'); v.srcObject = stream; v.muted = true; v.play(); return v; }
 
@@ -58,8 +59,20 @@ $('addScreen').onclick = async () => {
   $('srcProps').before(box);
 };
 $('addCam').onclick = async () => {
-  try { const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: false });
-    sc().sources.push({ type: 'cam', name: 'Webcam', stream, el: mkVideo(stream), x: .72, y: .66, w: .26, h: .3 }); renderSources(); } catch (e) { log('Webcam gagal: ' + e.message); }
+  document.querySelectorAll('.campick').forEach(e => e.remove());
+  try { (await navigator.mediaDevices.getUserMedia({ video: true })).getTracks().forEach(t => t.stop()); } catch (e) { return log('Izin kamera ditolak/tidak ada kamera: ' + e.message); }
+  const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+  if (!cams.length) return log('Kamera tidak ditemukan');
+  const box = document.createElement('div'); box.className = 'campick panel';
+  box.innerHTML = '<label>Pilih kamera<select id="camSel">' + cams.map((c, i) => `<option value="${c.deviceId}">${c.label || 'Kamera ' + (i + 1)}</option>`).join('') + '</select></label><label>Resolusi<select id="camRes"><option value="1280x720">720p</option><option value="1920x1080">1080p</option><option value="640x480">480p</option></select></label><button id="camOk" class="go">Tambah Kamera</button> <button id="camCancel">Batal</button>';
+  $('srcProps').before(box);
+  $('camCancel').onclick = () => box.remove();
+  $('camOk').onclick = async () => {
+    const [w, h] = $('camRes').value.split('x').map(Number), id = $('camSel').value, name = $('camSel').selectedOptions[0].text.slice(0, 30);
+    try { const stream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: id }, width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: 30 } }, audio: false });
+      const n = sc().sources.filter(x => x.type === 'cam').length;
+      sc().sources.push({ type: 'cam', name, stream, el: mkVideo(stream), x: .72 - n * .02, y: .66 - n * .02, w: .26, h: .3, mirror: false }); box.remove(); renderSources(); } catch (e) { log('Kamera gagal dibuka (mungkin dipakai aplikasi lain): ' + e.message); }
+  };
 };
 $('addImage').onclick = () => $('imgFile').click();
 $('imgFile').onchange = e => { const f = e.target.files[0]; if (!f) return; const img = new Image(); img.src = URL.createObjectURL(f); img.onload = () => { sc().sources.push({ type: 'image', name: f.name.slice(0, 30), el: img, x: .02, y: .02, w: .2, h: .2 }); renderSources(); }; e.target.value = ''; };
@@ -74,6 +87,7 @@ function drawSource(s) {
   ctx.save();
   if (s.type === 'text') { ctx.font = `bold ${s.size * H / 720}px Segoe UI, sans-serif`; ctx.fillStyle = s.color; ctx.shadowColor = '#000'; ctx.shadowBlur = 6; ctx.textBaseline = 'top'; ctx.fillText(s.text, x, y); ctx.restore(); return; }
   if (s.round) { ctx.beginPath(); ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, 7); ctx.clip(); }
+  if (s.mirror) { ctx.translate(x * 2 + w, 0); ctx.scale(-1, 1); }
   const el = s.el, ew = el.videoWidth || el.naturalWidth, eh = el.videoHeight || el.naturalHeight;
   if (ew && eh) {
     if (s.fit) { const k = Math.min(w / ew, h / eh); ctx.drawImage(el, x + (w - ew * k) / 2, y + (h - eh * k) / 2, ew * k, eh * k); }

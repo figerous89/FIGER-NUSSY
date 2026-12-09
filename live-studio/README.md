@@ -9,6 +9,7 @@ Aplikasi live streaming berbasis Electron + FFmpeg.
 - Pengaturan resolusi (360p–1080p), FPS, bitrate, preset x264
 - Rekam lokal (.mkv) bersamaan dengan live atau rekam saja
 - **Broadcast**: overlay pesan di video (lower third / banner / running text), kirim ke chat Twitch, loop berulang, template pesan
+- Input kamera (pilih perangkat, resolusi, multi-kamera, mirror)
 - Panel chat penonton (embed popout chat)
 - Jadwal live otomatis + auto stop
 
