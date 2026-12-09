@@ -146,6 +146,42 @@ $('micVol').oninput = () => micGain && micStream && (micGain.gain.value = $('mic
 $('sysVol').oninput = () => sysGain && sysStream && (sysGain.gain.value = $('sysVol').value / 100);
 function meter() { const d = new Uint8Array(analyser.fftSize); analyser.getByteTimeDomainData(d); let m = 0; d.forEach(v => m = Math.max(m, Math.abs(v - 128))); $('meterBar').style.width = Math.min(100, m / 128 * 140) + '%'; }
 
+
+// ---------- Sumber audio tambahan ----------
+const audSources = [];
+function addAudRow(a) {
+  const row = document.createElement('div'); row.className = 'dest';
+  row.innerHTML = `<label class="chk"><input type="checkbox" checked> ${a.icon} ${a.name}</label><label>Volume<input type="range" min="0" max="200" value="100"></label><button>Hapus</button>`;
+  const [c, r] = row.querySelectorAll('input'), del = row.querySelector('button');
+  const apply = () => a.gain.gain.value = c.checked ? r.value / 100 : 0;
+  c.onchange = apply; r.oninput = apply;
+  del.onclick = () => { a.stop(); a.gain.disconnect(); audSources.splice(audSources.indexOf(a), 1); row.remove(); };
+  $('audList').appendChild(row); audSources.push(a);
+}
+function newGain() { const g = actx.createGain(); g.connect(dest); g.connect(analyser); return g; }
+$('addAudDev').onclick = async () => {
+  document.querySelectorAll('.audpick').forEach(e => e.remove());
+  try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop()); } catch (e) { return log('Izin audio ditolak: ' + e.message); }
+  const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
+  const box = document.createElement('div'); box.className = 'audpick dest';
+  box.innerHTML = '<label>Perangkat<select>' + devs.map((d, i) => `<option value="${d.deviceId}">${d.label || 'Audio ' + (i + 1)}</option>`).join('') + '</select></label><label class="chk"><input type="checkbox"> Filter noise/echo</label><button class="go">Tambah</button> <button>Batal</button>';
+  $('audList').before(box);
+  const [sel, chk, ok, cancel] = [box.querySelector('select'), box.querySelector('input'), ...box.querySelectorAll('button')];
+  cancel.onclick = () => box.remove();
+  ok.onclick = async () => {
+    try { const st = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: sel.value }, echoCancellation: chk.checked, noiseSuppression: chk.checked, autoGainControl: false } });
+      const g = newGain(); actx.createMediaStreamSource(st).connect(g);
+      addAudRow({ icon: '🎙', name: sel.selectedOptions[0].text.slice(0, 30), gain: g, stop: () => st.getTracks().forEach(t => t.stop()) }); box.remove(); } catch (e) { log('Audio gagal dibuka: ' + e.message); }
+  };
+};
+$('addAudFile').onclick = () => $('audFile').click();
+$('audFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; e.target.value = '';
+  const el = new Audio(URL.createObjectURL(f)); el.loop = true; await actx.resume();
+  const g = newGain(); actx.createMediaElementSource(el).connect(g); el.play().catch(er => log('Putar audio gagal: ' + er.message));
+  addAudRow({ icon: '🎵', name: f.name.slice(0, 30), gain: g, stop: () => { el.pause(); el.src = ''; } });
+};
+
 // ---------- Destinations ----------
 let dests = store.get('dests', [{ platform: 'YouTube', url: PLATFORMS.YouTube, key: '', on: true }]);
 function renderDests() {

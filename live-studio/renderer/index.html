@@ -54,6 +54,9 @@
    <label>Volume mic <input type="range" id="micVol" min="0" max="200" value="100"></label>
    <label class="chk"><input type="checkbox" id="sysOn"> Audio sistem (desktop)</label>
    <label>Volume sistem <input type="range" id="sysVol" min="0" max="200" value="100"></label>
+   <h3>Sumber Audio Tambahan</h3>
+   <div class="row"><button id="addAudDev">+ Perangkat audio</button><button id="addAudFile">+ File audio (musik/jingle)</button><input type="file" id="audFile" accept="audio/*" hidden></div>
+   <div id="audList"></div>
    <div class="meter"><div id="meterBar"></div></div>
   </div>
 
