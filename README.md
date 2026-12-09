@@ -2,6 +2,11 @@
 
 Plugin ekstensi **CEP** minimalis dengan antarmuka **1-Klik** untuk **Adobe Premiere Pro (CC 2020 – 2026+)** agar proses editing jauh lebih cepat tanpa pengaturan rumit.
 
+## ⬇️ Download Plugin Siap Pakai
+
+- **Download ZIP (Windows & macOS):** [AutoEdit-1-Klik-PremierePro-v1.0.0.zip](https://github.com/figerous89/FIGER-NUSSY/raw/main/release/AutoEdit-1-Klik-PremierePro-v1.0.0.zip)
+- Setelah di-download, ekstrak ZIP lalu klik 2x **`INSTALL-WINDOWS.bat`** (Windows) atau **`INSTALL-MACOS.command`** (macOS).
+
 ## Fitur Utama (1-Klik)
 
 - **⚡ AUTO EDIT PENUH (1-Klik)** — Menjalankan seluruh alur otomatis dalam sekali klik: menduplikasi sequence (aman, timeline asli tetap utuh) → memotong bagian hening → merapatkan celah + transisi audio halus → menerapkan zoom dinamis (*punch-in*).
