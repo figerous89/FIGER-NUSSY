@@ -14,12 +14,30 @@ let scenes = [{ name: 'Scene 1', sources: [] }], cur = 0, selSrc = null;
 const canvas = $('preview'), ctx = canvas.getContext('2d');
 const sc = () => scenes[cur];
 
+let thumbs = [], prog = 0, trans = null;
 function renderScenes() {
-  $('scenes').innerHTML = '';
-  scenes.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s.name; if (i === cur) b.className = 'on'; b.onclick = () => { cur = i; selSrc = null; renderScenes(); renderSources(); }; b.ondblclick = () => { const n = prompt('Nama scene', s.name); if (n) { s.name = n; renderScenes(); } }; $('scenes').appendChild(b); });
+  const box = $('scenes'); box.innerHTML = ''; thumbs = [];
+  scenes.forEach((sn, i) => {
+    const t = document.createElement('div'); t.className = 'tile' + (i === prog ? ' prog' : '') + (i === cur ? ' prev' : '');
+    const c = document.createElement('canvas'); c.width = 160; c.height = 90; t.appendChild(c);
+    const l = document.createElement('div'); l.className = 'tl'; l.textContent = (i + 1) + '  ' + sn.name; t.appendChild(l);
+    t.onclick = () => { cur = i; selSrc = null; renderScenes(); renderSources(); };
+    t.ondblclick = () => { prog = i; trans = null; renderScenes(); };
+    t.oncontextmenu = e => { e.preventDefault(); const n = prompt('Nama scene', sn.name); if (n) { sn.name = n; renderScenes(); } };
+    box.appendChild(t); thumbs.push([c, c.getContext('2d'), sn]);
+  });
 }
+function doCut() { if (cur === prog) return; trans = null; [prog, cur] = [cur, prog]; selSrc = null; renderScenes(); renderSources(); }
+function doFade() { if (cur === prog || trans) return; trans = { to: cur, start: performance.now(), dur: Math.max(50, +$('fadeDur').value || 500) }; }
+$('btnCut').onclick = doCut; $('btnFade').onclick = doFade;
+$('btnFull').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+document.addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === ' ') { e.preventDefault(); doCut(); } else if (e.key === 'Enter') doFade();
+  else if (/^[1-9]$/.test(e.key) && scenes[e.key - 1]) { cur = e.key - 1; selSrc = null; renderScenes(); renderSources(); }
+});
 $('addScene').onclick = () => { scenes.push({ name: 'Scene ' + (scenes.length + 1), sources: [] }); cur = scenes.length - 1; renderScenes(); renderSources(); };
-$('delScene').onclick = () => { if (scenes.length > 1) { scenes.splice(cur, 1); cur = 0; renderScenes(); renderSources(); } };
+$('delScene').onclick = () => { if (scenes.length < 2) return; const d = cur; scenes.splice(d, 1); if (prog === d) prog = 0; else if (prog > d) prog--; cur = Math.min(d, scenes.length - 1); trans = null; selSrc = null; renderScenes(); renderSources(); };
 
 function renderSources() {
   const ul = $('sourceList'); ul.innerHTML = '';
@@ -80,20 +98,20 @@ $('addText').onclick = () => { sc().sources.push({ type: 'text', name: 'Teks', t
 
 // ---------- Rendering ----------
 let broadcastOv = null; // {msg, style, until, start}
-function setRes() { const [w, h] = $('res').value.split('x').map(Number); canvas.width = w; canvas.height = h; }
-$('res').onchange = setRes;
-function drawSource(s) {
-  if (s.hidden) return; const W = canvas.width, H = canvas.height, x = s.x * W, y = s.y * H, w = s.w * W, h = s.h * H;
-  ctx.save();
-  if (s.type === 'text') { ctx.font = `bold ${s.size * H / 720}px Segoe UI, sans-serif`; ctx.fillStyle = s.color; ctx.shadowColor = '#000'; ctx.shadowBlur = 6; ctx.textBaseline = 'top'; ctx.fillText(s.text, x, y); ctx.restore(); return; }
-  if (s.round) { ctx.beginPath(); ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, 7); ctx.clip(); }
-  if (s.mirror) { ctx.translate(x * 2 + w, 0); ctx.scale(-1, 1); }
+function setRes() { const [w, h] = $('res').value.split('x').map(Number); canvas.width = w; canvas.height = h; $('resInfo').textContent = $('res').value + ' @ ' + $('fps').value + 'fps'; }
+$('res').onchange = setRes; $('fps').onchange = setRes;
+function drawSource(s, cv = canvas, cx = ctx) {
+  if (s.hidden) return; const W = cv.width, H = cv.height, x = s.x * W, y = s.y * H, w = s.w * W, h = s.h * H;
+  cx.save();
+  if (s.type === 'text') { cx.font = `bold ${s.size * H / 720}px Segoe UI, sans-serif`; cx.fillStyle = s.color; cx.shadowColor = '#000'; cx.shadowBlur = 6; cx.textBaseline = 'top'; cx.fillText(s.text, x, y); cx.restore(); return; }
+  if (s.round) { cx.beginPath(); cx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, 7); cx.clip(); }
+  if (s.mirror) { cx.translate(x * 2 + w, 0); cx.scale(-1, 1); }
   const el = s.el, ew = el.videoWidth || el.naturalWidth, eh = el.videoHeight || el.naturalHeight;
   if (ew && eh) {
-    if (s.fit) { const k = Math.min(w / ew, h / eh); ctx.drawImage(el, x + (w - ew * k) / 2, y + (h - eh * k) / 2, ew * k, eh * k); }
-    else { const k = Math.max(w / ew, h / eh), cw = w / k, ch = h / k; ctx.drawImage(el, (ew - cw) / 2, (eh - ch) / 2, cw, ch, x, y, w, h); }
+    if (s.fit) { const k = Math.min(w / ew, h / eh); cx.drawImage(el, x + (w - ew * k) / 2, y + (h - eh * k) / 2, ew * k, eh * k); }
+    else { const k = Math.max(w / ew, h / eh), cw = w / k, ch = h / k; cx.drawImage(el, (ew - cw) / 2, (eh - ch) / 2, cw, ch, x, y, w, h); }
   }
-  ctx.restore();
+  cx.restore();
 }
 function drawBroadcast(now) {
   const b = broadcastOv; if (!b) return; if (now > b.until) { broadcastOv = null; return; }
@@ -111,11 +129,22 @@ function drawBroadcast(now) {
   }
   ctx.restore();
 }
+const pcv = $('pvw'), pctx = pcv.getContext('2d');
+function drawScene(cv, cx, scene) { cx.fillStyle = '#000'; cx.fillRect(0, 0, cv.width, cv.height); scene.sources.forEach(x => drawSource(x, cv, cx)); }
 function frame() {
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  sc().sources.forEach(drawSource); drawBroadcast(performance.now());
+  const now = performance.now();
+  drawScene(canvas, ctx, scenes[prog] || scenes[0]);
+  if (trans) {
+    const t = Math.min(1, (now - trans.start) / trans.dur);
+    ctx.globalAlpha = t; drawScene(canvas, ctx, scenes[trans.to]); ctx.globalAlpha = 1;
+    if (t >= 1) { const old = prog; prog = trans.to; cur = old; trans = null; selSrc = null; renderScenes(); renderSources(); }
+  }
+  drawBroadcast(now);
+  if (pcv.width !== canvas.width) { pcv.width = canvas.width; pcv.height = canvas.height; }
+  drawScene(pcv, pctx, scenes[cur]);
   setTimeout(frame, 1000 / (+$('fps').value || 30));
 }
+setInterval(() => thumbs.forEach(([c, x, sn]) => drawScene(c, x, sn)), 250);
 
 // ---------- Audio mixer ----------
 let actx, dest, micGain, sysGain, analyser, micStream, sysStream;

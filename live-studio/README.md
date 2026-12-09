@@ -4,6 +4,7 @@ Aplikasi live streaming berbasis Electron + FFmpeg.
 
 ## Fitur
 - Multi-platform restream sekaligus (YouTube, Twitch, Facebook, TikTok/Kick/custom RTMP)
+- Tampilan ala vMix: monitor Preview + Output, tombol Cut/Fade, bar Inputs dengan thumbnail live, hotkey (1-9, Space, Enter)
 - Scene tak terbatas; sumber: layar/jendela, webcam, gambar, teks (posisi, ukuran, urutan, bulat)
 - Mixer audio: mic, audio sistem, perangkat audio tambahan, file musik/jingle (loop), volume per sumber, VU meter
 - Pengaturan resolusi (360p–1080p), FPS, bitrate, preset x264

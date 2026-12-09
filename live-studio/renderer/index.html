@@ -3,20 +3,22 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: file:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:">
 <title>Figer Live Studio</title><link rel="stylesheet" href="style.css"></head>
 <body>
-<header><h1>🔴 Figer Live Studio</h1>
- <div id="status"><span id="live" class="badge off">OFFLINE</span> <span id="timer">00:00:00</span> <span id="stats"></span></div>
- <div>
-  <button id="btnGo" class="go">▶ Mulai Live</button>
-  <button id="btnRec" class="rec">⏺ Rekam Saja</button>
-  <button id="btnStop" class="stop" disabled>■ Stop</button>
- </div></header>
+<div id="titlebar"><span class="logo">🔴 Figer Live Studio</span><span class="sub">vMix-style</span>
+ <span id="status"><span id="live" class="badge off">OFFLINE</span> <span id="timer">00:00:00</span> <span id="stats"></span></span></div>
+<div id="monitors">
+ <div class="monitor prev"><div class="mhead">PREVIEW</div><canvas id="pvw" width="1280" height="720"></canvas></div>
+ <div id="transCol">
+  <button id="btnCut" class="tbtn">CUT<small>Space</small></button>
+  <button id="btnFade" class="tbtn">FADE<small>Enter</small></button>
+  <label>Durasi (ms)<input type="number" id="fadeDur" value="500" step="100"></label>
+ </div>
+ <div class="monitor prog"><div class="mhead">OUTPUT</div><canvas id="preview" width="1280" height="720"></canvas></div>
+</div>
+<div id="inputsBar"><div id="inputsHead">INPUTS <small>klik = Preview · dobel klik = langsung ke Output · klik kanan = ganti nama · tombol 1–9</small>
+ <span><button id="addScene">+ Input/Scene</button><button id="delScene">Hapus</button></span></div>
+ <div id="scenes"></div></div>
 <main>
  <section id="left">
-  <div id="previewWrap"><canvas id="preview" width="1280" height="720"></canvas></div>
-  <div class="panel"><h3>Scene</h3>
-   <div id="scenes"></div>
-   <button id="addScene">+ Scene</button> <button id="delScene">Hapus</button>
-  </div>
   <div class="panel"><h3>Sumber (scene aktif)</h3>
    <div class="row">
     <button id="addScreen">+ Layar/Jendela</button><button id="addCam">+ Webcam</button>
@@ -26,6 +28,7 @@
    <ul id="sourceList"></ul>
    <div id="srcProps"></div>
   </div>
+ 
  </section>
  <section id="right">
   <nav id="tabs"><button data-t="t-stream" class="on">Stream</button><button data-t="t-audio">Audio</button><button data-t="t-bc">Broadcast</button><button data-t="t-chat">Chat</button><button data-t="t-sched">Jadwal</button><button data-t="t-log">Log</button></nav>
@@ -98,6 +101,14 @@
 
   <div id="t-log" class="tab"><pre id="log"></pre></div>
  </section>
+
 </main>
+<footer id="bottomBar">
+ <button id="btnRec" class="rec">⏺ Record</button>
+ <button id="btnGo" class="go">📡 Stream</button>
+ <button id="btnStop" class="stop" disabled>■ Stop</button>
+ <button id="btnFull">⛶ Fullscreen</button>
+ <span class="grow"></span><span id="footInfo" class="hint">Output: <b id="resInfo"></b></span>
+</footer>
 <script src="app.js"></script>
 </body></html>
