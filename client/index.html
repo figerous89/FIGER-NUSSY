@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoEdit 1-Klik — Premiere Pro</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Header ringkas -->
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot" id="statusDot" title="Status Koneksi"></span>
+        <span class="brand-title">AutoEdit <strong>1-Klik</strong></span>
+      </div>
+      <button class="icon-btn" id="btnRefresh" title="Segarkan info sequence" aria-label="Segarkan">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Info sequence aktif (1 baris minimalis) -->
+    <div class="seq-bar" id="seqBar">
+      <span class="seq-name" id="seqName">Memuat sequence...</span>
+      <span class="seq-meta" id="seqMeta">—</span>
+    </div>
+
+    <!-- Tombol Utama 1-Klik Penuh -->
+    <button class="hero-btn" id="btnMagicEdit" data-action="magic">
+      <span class="hero-icon">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+      </span>
+      <span class="hero-text">
+        <span class="hero-title">AUTO EDIT PENUH</span>
+        <span class="hero-sub">Potong hening + rapatkan + zoom dinamis</span>
+      </span>
+    </button>
+
+    <!-- 4 Aksi 1-Klik Individual -->
+    <section class="actions-grid" aria-label="Aksi Cepat 1-Klik">
+      <button class="action-btn" id="btnCutSilence" data-action="silence">
+        <span class="action-icon icon-blue">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="3"></circle>
+            <circle cx="6" cy="18" r="3"></circle>
+            <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+            <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+            <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+          </svg>
+        </span>
+        <span class="action-body">
+          <span class="action-title">Potong Hening</span>
+          <span class="action-desc">Hapus jeda diam otomatis</span>
+        </span>
+      </button>
+
+      <button class="action-btn" id="btnPunchIn" data-action="punchin">
+        <span class="action-icon icon-purple">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <line x1="11" y1="8" x2="11" y2="14"></line>
+            <line x1="8" y1="11" x2="14" y2="11"></line>
+          </svg>
+        </span>
+        <span class="action-body">
+          <span class="action-title">Zoom Dinamis</span>
+          <span class="action-desc">Punch-in bergantian tiap klip</span>
+        </span>
+      </button>
+
+      <!-- Auto Beat Video Card (Lagu + Sinkronisasi Beat 1-Klik) -->
+      <div class="beat-card" id="beatCard">
+        <button class="action-btn beat-main-btn" id="btnBeatSync" data-action="beatsync">
+          <span class="action-icon icon-teal">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+          </span>
+          <span class="action-body">
+            <span class="action-title">Auto Beat Video</span>
+            <span class="action-desc">Susun &amp; potong video ikut beat lagu</span>
+          </span>
+          <span class="bpm-badge" id="bpmBadge" hidden>— BPM</span>
+        </button>
+
+        <div class="beat-controls">
+          <div class="song-picker-row">
+            <span class="song-label" id="songLabel" title="Tarik file lagu ke sini atau klik Pilih Lagu">Lagu: Timeline (A2/A1)</span>
+            <button class="mini-btn" id="btnPickSong" type="button" title="Pilih file lagu (.mp3/.wav/.m4a)">Pilih Lagu</button>
+            <button class="mini-btn mini-clear" id="btnClearSong" type="button" title="Gunakan lagu dari timeline" hidden>×</button>
+          </div>
+          <div class="beat-stride-row" role="group" aria-label="Pola Potong Beat">
+            <button class="stride-chip" type="button" data-stride="1">Tiap Beat</button>
+            <button class="stride-chip active" type="button" data-stride="2">2 Beat</button>
+            <button class="stride-chip" type="button" data-stride="4">4 Beat</button>
+          </div>
+          <input type="file" id="songFileInput" accept=".mp3,.wav,.m4a,.aac,.flac,.ogg,.aiff,audio/*" hidden />
+        </div>
+      </div>
+
+      <button class="action-btn" id="btnCleanGaps" data-action="cleangaps">
+        <span class="action-icon icon-amber">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 14 10 14 10 20"></polyline>
+            <polyline points="20 10 14 10 14 4"></polyline>
+            <line x1="14" y1="10" x2="21" y2="3"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </span>
+        <span class="action-body">
+          <span class="action-title">Rapatkan &amp; Haluskan</span>
+          <span class="action-desc">Tutup celah + transisi audio</span>
+        </span>
+      </button>
+    </section>
+
+    <!-- Status & Progress Ringkas -->
+    <div class="status-box" id="statusBox" role="status" aria-live="polite">
+      <div class="progress-track" id="progressTrack">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <p class="status-text" id="statusText">Siap. Pilih tombol di atas untuk mulai auto edit.</p>
+    </div>
+
+    <!-- Opsi Ringkas (Tersembunyi secara default agar tetap minimalis) -->
+    <details class="quick-options">
+      <summary>Opsi Cepat</summary>
+      <div class="options-inner">
+        <div class="preset-row" role="group" aria-label="Gaya Potongan">
+          <button class="preset-chip" data-preset="tight">Cepat</button>
+          <button class="preset-chip active" data-preset="balanced">Normal</button>
+          <button class="preset-chip" data-preset="relaxed">Santai</button>
+        </div>
+        <label class="toggle-row">
+          <input type="checkbox" id="chkDuplicate" checked />
+          <span>Duplikasi sequence (aman, asli utuh)</span>
+        </label>
+      </div>
+    </details>
+  </div>
+
+  <script src="js/CSInterface.js"></script>
+  <script src="js/audioAnalyzer.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
