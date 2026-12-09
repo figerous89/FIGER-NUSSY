@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: file:; style-src 'self' 'unsafe-inline'; media-src 'self' blob:">
+<title>Figer Live Studio</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>🔴 Figer Live Studio</h1>
+ <div id="status"><span id="live" class="badge off">OFFLINE</span> <span id="timer">00:00:00</span> <span id="stats"></span></div>
+ <div>
+  <button id="btnGo" class="go">▶ Mulai Live</button>
+  <button id="btnRec" class="rec">⏺ Rekam Saja</button>
+  <button id="btnStop" class="stop" disabled>■ Stop</button>
+ </div></header>
+<main>
+ <section id="left">
+  <div id="previewWrap"><canvas id="preview" width="1280" height="720"></canvas></div>
+  <div class="panel"><h3>Scene</h3>
+   <div id="scenes"></div>
+   <button id="addScene">+ Scene</button> <button id="delScene">Hapus</button>
+  </div>
+  <div class="panel"><h3>Sumber (scene aktif)</h3>
+   <div class="row">
+    <button id="addScreen">+ Layar/Jendela</button><button id="addCam">+ Webcam</button>
+    <button id="addImage">+ Gambar</button><button id="addText">+ Teks</button>
+    <input type="file" id="imgFile" accept="image/*" hidden>
+   </div>
+   <ul id="sourceList"></ul>
+   <div id="srcProps"></div>
+  </div>
+ </section>
+ <section id="right">
+  <nav id="tabs"><button data-t="t-stream" class="on">Stream</button><button data-t="t-audio">Audio</button><button data-t="t-bc">Broadcast</button><button data-t="t-chat">Chat</button><button data-t="t-sched">Jadwal</button><button data-t="t-log">Log</button></nav>
+
+  <div id="t-stream" class="tab on">
+   <h3>Tujuan Streaming (multi-platform)</h3>
+   <div id="dests"></div>
+   <button id="addDest">+ Tujuan RTMP</button>
+   <h3>Kualitas</h3>
+   <div class="grid">
+    <label>Resolusi<select id="res"><option value="1280x720">720p</option><option value="1920x1080">1080p</option><option value="854x480">480p</option><option value="640x360">360p</option></select></label>
+    <label>FPS<select id="fps"><option>30</option><option>60</option><option>24</option></select></label>
+    <label>Bitrate video (kbps)<input type="number" id="vbr" value="3500"></label>
+    <label>Bitrate audio (kbps)<input type="number" id="abr" value="128"></label>
+    <label>Preset x264<select id="preset"><option>veryfast</option><option>superfast</option><option>ultrafast</option><option>faster</option><option>fast</option></select></label>
+   </div>
+   <h3>Rekam Lokal</h3>
+   <label class="chk"><input type="checkbox" id="recOn"> Rekam ke file (.mkv) saat live</label>
+   <div class="row"><input id="recDir" placeholder="Folder rekaman (default: Videos)" readonly><button id="pickDir">Pilih…</button></div>
+  </div>
+
+  <div id="t-audio" class="tab">
+   <h3>Mixer Audio</h3>
+   <label class="chk"><input type="checkbox" id="micOn" checked> Mikrofon</label>
+   <label>Perangkat mic<select id="micDev"></select></label>
+   <label>Volume mic <input type="range" id="micVol" min="0" max="200" value="100"></label>
+   <label class="chk"><input type="checkbox" id="sysOn"> Audio sistem (desktop)</label>
+   <label>Volume sistem <input type="range" id="sysVol" min="0" max="200" value="100"></label>
+   <div class="meter"><div id="meterBar"></div></div>
+  </div>
+
+  <div id="t-bc" class="tab">
+   <h3>📢 Broadcast</h3>
+   <p class="hint">Kirim pesan ke penonton: (1) overlay di video ke semua platform, (2) chat Twitch (butuh token OAuth), (3) pesan terjadwal berulang.</p>
+   <label>Pesan<textarea id="bcMsg" rows="3" placeholder="Contoh: Follow & subscribe ya!"></textarea></label>
+   <div class="grid">
+    <label>Durasi overlay (detik)<input type="number" id="bcDur" value="10"></label>
+    <label>Gaya<select id="bcStyle"><option value="lower">Lower third</option><option value="top">Banner atas</option><option value="ticker">Running text</option></select></label>
+   </div>
+   <label class="chk"><input type="checkbox" id="bcOverlay" checked> Tampilkan di video</label>
+   <label class="chk"><input type="checkbox" id="bcChat"> Kirim ke chat Twitch</label>
+   <div class="row"><button id="bcSend" class="go">📢 Broadcast Sekarang</button></div>
+   <h3>Broadcast Berulang</h3>
+   <div class="row"><label>Tiap (menit)<input type="number" id="bcEvery" value="5" min="1"></label><button id="bcLoop">Mulai Loop</button></div>
+   <h3>Template Cepat</h3><div id="bcTpl"></div><button id="bcSaveTpl">+ Simpan pesan sebagai template</button>
+   <h3>Koneksi Chat Twitch</h3>
+   <div class="grid"><label>Channel<input id="twCh"></label><label>Username bot/akun<input id="twUser"></label></div>
+   <label>OAuth token<input id="twTok" type="password" placeholder="oauth:xxxx"></label>
+   <button id="twConn">Hubungkan</button> <span id="twSt"></span>
+  </div>
+
+  <div id="t-chat" class="tab">
+   <h3>Chat Penonton</h3>
+   <div class="row"><input id="chatUrl" placeholder="URL popout chat (YouTube/Twitch/…)" ><button id="chatLoad">Muat</button></div>
+   <p class="hint">Twitch: https://www.twitch.tv/popout/NAMA/chat  •  YouTube: buka Live Studio → Popout chat.</p>
+   <webview id="chatView" src="about:blank" style="height:480px"></webview>
+  </div>
+
+  <div id="t-sched" class="tab">
+   <h3>Jadwal Siaran</h3>
+   <label>Mulai otomatis pada<input type="datetime-local" id="schedAt"></label>
+   <label>Berhenti otomatis setelah (menit, 0 = manual)<input type="number" id="schedDur" value="0"></label>
+   <button id="schedSet">Aktifkan Jadwal</button> <button id="schedClear">Batalkan</button>
+   <p id="schedInfo" class="hint"></p>
+   <p class="hint">Aplikasi harus tetap terbuka saat jadwal tiba.</p>
+  </div>
+
+  <div id="t-log" class="tab"><pre id="log"></pre></div>
+ </section>
+</main>
+<script src="app.js"></script>
+</body></html>

@@ -1,0 +1,18 @@
+*{box-sizing:border-box}body{margin:0;font:13px Segoe UI,sans-serif;background:#14151a;color:#e6e6ea}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:#1d1f27;border-bottom:1px solid #2c2f3b}
+h1{font-size:17px;margin:0}h3{margin:14px 0 6px;font-size:13px;color:#9aa0b4;text-transform:uppercase;letter-spacing:.5px}
+button{background:#2c2f3b;color:#fff;border:0;padding:7px 12px;border-radius:5px;cursor:pointer;margin:2px}
+button:hover{background:#3a3e4f}button:disabled{opacity:.4}button.go{background:#e0245e}button.rec{background:#3b6fd4}button.stop{background:#555}
+.badge{padding:2px 8px;border-radius:4px;font-weight:700}.badge.off{background:#444}.badge.on{background:#e0245e}.badge.rec{background:#3b6fd4}
+main{display:flex;height:calc(100vh - 50px)}#left{flex:1.4;padding:10px;overflow:auto}#right{flex:1;border-left:1px solid #2c2f3b;padding:10px;overflow:auto;min-width:380px}
+#previewWrap{background:#000}canvas{width:100%;display:block}
+.panel{background:#1d1f27;padding:8px 10px;margin-top:10px;border-radius:6px}
+input,select,textarea{width:100%;background:#0f1014;color:#e6e6ea;border:1px solid #333747;border-radius:4px;padding:6px;margin:3px 0}
+input[type=checkbox]{width:auto}input[type=range]{padding:0}label{display:block;font-size:12px;color:#b5b9cb}label.chk{display:flex;gap:6px;align-items:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row{display:flex;gap:6px;align-items:end}
+#tabs{display:flex;flex-wrap:wrap}#tabs button.on{background:#e0245e}.tab{display:none}.tab.on{display:block}
+.dest{background:#1d1f27;padding:8px;border-radius:6px;margin-bottom:6px}.hint{color:#8a8fa3;font-size:12px}
+#scenes button.on{background:#e0245e}#sourceList{list-style:none;padding:0}#sourceList li{padding:5px 8px;background:#0f1014;margin:2px 0;border-radius:4px;cursor:pointer;display:flex;justify-content:space-between}
+#sourceList li.sel{outline:1px solid #e0245e}.meter{height:10px;background:#0f1014;border-radius:5px;margin-top:8px}#meterBar{height:100%;width:0;background:#2ecc71;border-radius:5px}
+pre{white-space:pre-wrap;font:11px Consolas,monospace;color:#9fe;max-height:80vh;overflow:auto}
+.srcpick{display:grid;grid-template-columns:repeat(auto-fill,120px);gap:6px;margin:6px 0}.srcpick img{width:120px;cursor:pointer;border:2px solid transparent}.srcpick img:hover{border-color:#e0245e}
