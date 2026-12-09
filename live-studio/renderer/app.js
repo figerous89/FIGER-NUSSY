@@ -39,11 +39,12 @@ document.addEventListener('keydown', e => {
 $('addScene').onclick = () => { scenes.push({ name: 'Scene ' + (scenes.length + 1), sources: [] }); cur = scenes.length - 1; renderScenes(); renderSources(); };
 $('delScene').onclick = () => { if (scenes.length < 2) return; const d = cur; scenes.splice(d, 1); if (prog === d) prog = 0; else if (prog > d) prog--; cur = Math.min(d, scenes.length - 1); trans = null; selSrc = null; renderScenes(); renderSources(); };
 
+function srcIcon(s) { return { text: '🅣', image: '🖼', cam: '📷', screen: '🖥', capture: '🎞', game: '🎮' }[s.type] || '▫'; }
 function renderSources() {
   const ul = $('sourceList'); ul.innerHTML = '';
   sc().sources.forEach((s, i) => {
     const li = document.createElement('li'); if (s === selSrc) li.className = 'sel';
-    li.innerHTML = `<span>${s.type === 'text' ? '🅣' : s.type === 'image' ? '🖼' : s.type === 'cam' ? '📷' : '🖥'} ${s.name}</span><span></span>`;
+    li.innerHTML = `<span>${srcIcon(s)} ${s.name}</span><span></span>`;
     li.onclick = () => { selSrc = s; renderSources(); };
     const sp = li.lastChild;
     [['▲', () => { if (i < sc().sources.length - 1) [sc().sources[i], sc().sources[i + 1]] = [sc().sources[i + 1], sc().sources[i]]; }],
@@ -64,8 +65,9 @@ function renderProps() {
     const c = document.createElement('input'); c.type = 'color'; c.value = s.color; c.oninput = () => s.color = c.value; p.appendChild(c);
     f('Ukuran font', 'size', 10, 200, 1);
   }
-  if (s.type === 'cam' || s.type === 'screen') { const l = document.createElement('label'); l.className = 'chk'; const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!s.round; c.onchange = () => s.round = c.checked; l.append(c, ' Bulat'); p.appendChild(l); }
-  if (s.type === 'cam') { const l = document.createElement('label'); l.className = 'chk'; const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!s.mirror; c.onchange = () => s.mirror = c.checked; l.append(c, ' Cermin (mirror)'); p.appendChild(l); }
+  if (['cam', 'screen', 'capture', 'game'].includes(s.type)) { const l = document.createElement('label'); l.className = 'chk'; const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!s.round; c.onchange = () => s.round = c.checked; l.append(c, ' Bulat'); p.appendChild(l); }
+  if (s.type === 'cam' || s.type === 'capture') { const l = document.createElement('label'); l.className = 'chk'; const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!s.mirror; c.onchange = () => s.mirror = c.checked; l.append(c, ' Cermin (mirror)'); p.appendChild(l); }
+  if (typeof extraProps === 'function') extraProps(s, p);
 }
 function mkVideo(stream) { const v = document.createElement('video'); v.srcObject = stream; v.muted = true; v.play(); return v; }
 
@@ -106,7 +108,7 @@ function drawSource(s, cv = canvas, cx = ctx) {
   if (s.type === 'text') { cx.font = `bold ${s.size * H / 720}px Segoe UI, sans-serif`; cx.fillStyle = s.color; cx.shadowColor = '#000'; cx.shadowBlur = 6; cx.textBaseline = 'top'; cx.fillText(s.text, x, y); cx.restore(); return; }
   if (s.round) { cx.beginPath(); cx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, 7); cx.clip(); }
   if (s.mirror) { cx.translate(x * 2 + w, 0); cx.scale(-1, 1); }
-  const el = s.el, ew = el.videoWidth || el.naturalWidth, eh = el.videoHeight || el.naturalHeight;
+  const el = (typeof applyFilters === 'function' && applyFilters(s)) || s.el, ew = el.videoWidth || el.naturalWidth || el.width, eh = el.videoHeight || el.naturalHeight || el.height;
   if (ew && eh) {
     if (s.fit) { const k = Math.min(w / ew, h / eh); cx.drawImage(el, x + (w - ew * k) / 2, y + (h - eh * k) / 2, ew * k, eh * k); }
     else { const k = Math.max(w / ew, h / eh), cw = w / k, ch = h / k; cx.drawImage(el, (ew - cw) / 2, (eh - ch) / 2, cw, ch, x, y, w, h); }
@@ -132,7 +134,7 @@ function drawBroadcast(now) {
 const pcv = $('pvw'), pctx = pcv.getContext('2d');
 function drawScene(cv, cx, scene) { cx.fillStyle = '#000'; cx.fillRect(0, 0, cv.width, cv.height); scene.sources.forEach(x => drawSource(x, cv, cx)); }
 function frame() {
-  const now = performance.now();
+  window.__fid = (window.__fid || 0) + 1; const now = performance.now();
   drawScene(canvas, ctx, scenes[prog] || scenes[0]);
   if (trans) {
     const t = Math.min(1, (now - trans.start) / trans.dur);
@@ -140,6 +142,7 @@ function frame() {
     if (t >= 1) { const old = prog; prog = trans.to; cur = old; trans = null; selSrc = null; renderScenes(); renderSources(); }
   }
   drawBroadcast(now);
+  if (typeof drawGraphics === 'function') drawGraphics(now);
   if (pcv.width !== canvas.width) { pcv.width = canvas.width; pcv.height = canvas.height; }
   drawScene(pcv, pctx, scenes[cur]);
   setTimeout(frame, 1000 / (+$('fps').value || 30));

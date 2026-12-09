@@ -21,7 +21,7 @@
  <section id="left">
   <div class="panel"><h3>Sumber (scene aktif)</h3>
    <div class="row">
-    <button id="addScreen">+ Layar/Jendela</button><button id="addCam">+ Webcam</button>
+    <button id="addScreen">+ Layar/Jendela</button><button id="addCam">+ Webcam</button><button id="addCapture">+ Video Capture Device</button><button id="addGame">+ Game Capture</button>
     <button id="addImage">+ Gambar</button><button id="addText">+ Teks</button>
     <input type="file" id="imgFile" accept="image/*" hidden>
    </div>
@@ -31,7 +31,7 @@
  
  </section>
  <section id="right">
-  <nav id="tabs"><button data-t="t-stream" class="on">Stream</button><button data-t="t-audio">Audio</button><button data-t="t-bc">Broadcast</button><button data-t="t-chat">Chat</button><button data-t="t-sched">Jadwal</button><button data-t="t-log">Log</button></nav>
+  <nav id="tabs"><button data-t="t-stream" class="on">Stream</button><button data-t="t-audio">Audio</button><button data-t="t-gfx">Grafik</button><button data-t="t-bc">Broadcast</button><button data-t="t-chat">Chat</button><button data-t="t-sched">Jadwal</button><button data-t="t-log">Log</button></nav>
 
   <div id="t-stream" class="tab on">
    <h3>Tujuan Streaming (multi-platform)</h3>
@@ -61,6 +61,36 @@
    <div class="row"><button id="addAudDev">+ Perangkat audio</button><button id="addAudFile">+ File audio (musik/jingle)</button><input type="file" id="audFile" accept="audio/*" hidden></div>
    <div id="audList"></div>
    <div class="meter"><div id="meterBar"></div></div>
+  </div>
+
+  <div id="t-gfx" class="tab">
+   <h3>Lower Third <small class="hint">(F1 = tampil/sembunyi)</small></h3>
+   <label>Judul / Nama<input id="ltTitle" value="Nama Narasumber"></label>
+   <label>Sub-judul / Jabatan<input id="ltSub" value="Jabatan atau keterangan"></label>
+   <div class="grid">
+    <label>Gaya<select id="ltStyle"><option value="bar">Bar modern</option><option value="box">Box dua baris</option><option value="minimal">Minimal</option></select></label>
+    <label>Posisi<select id="ltPos"><option value="bottom">Bawah</option><option value="top">Atas</option></select></label>
+    <label>Warna aksen<input type="color" id="ltAccent" value="#e0245e"></label>
+    <label>Warna latar<input type="color" id="ltBg" value="#101216"></label>
+    <label>Warna teks<input type="color" id="ltFg" value="#ffffff"></label>
+    <label>Hilang otomatis (detik, 0 = manual)<input type="number" id="ltDur" value="8" min="0"></label>
+   </div>
+   <div class="row"><button id="ltShow" class="go">▶ Tampilkan</button><button id="ltHide">■ Sembunyikan</button><button id="ltSave">+ Simpan ke daftar</button></div>
+   <div id="ltList"></div>
+   <h3>Teks Berjalan (Ticker) <small class="hint">(F2 = mulai/stop)</small></h3>
+   <label>Isi teks (satu item per baris)<textarea id="tkText" rows="3">Selamat datang di siaran langsung kami
+Jangan lupa like, share &amp; subscribe</textarea></label>
+   <div class="grid">
+    <label>Label (opsional)<input id="tkLabel" value="INFO"></label>
+    <label>Posisi<select id="tkPos"><option value="bottom">Bawah</option><option value="top">Atas</option></select></label>
+    <label>Kecepatan (px/dtk)<input type="number" id="tkSpeed" value="120"></label>
+    <label>Ukuran font<input type="number" id="tkSize" value="30"></label>
+    <label>Pemisah<input id="tkSep" value="   •   "></label>
+    <label>Warna latar<input type="color" id="tkBg" value="#101216"></label>
+    <label>Warna teks<input type="color" id="tkFg" value="#ffffff"></label>
+    <label>Warna label<input type="color" id="tkLabelColor" value="#e0245e"></label>
+   </div>
+   <div class="row"><button id="tkStart" class="go">▶ Mulai</button><button id="tkStop">■ Stop</button></div>
   </div>
 
   <div id="t-bc" class="tab">
@@ -111,4 +141,5 @@
  <span class="grow"></span><span id="footInfo" class="hint">Output: <b id="resInfo"></b></span>
 </footer>
 <script src="app.js"></script>
+<script src="features.js"></script>
 </body></html>
